@@ -62,12 +62,12 @@ export interface BoardColumnData {
  * Get JIRA API configuration
  */
 function getJiraConfig() {
-  const jiraUrl = process.env.JIRA_URL || 'https://ledgerhq.atlassian.net';
+  const jiraUrl = process.env.JIRA_URL;
   const jiraEmail = process.env.JIRA_EMAIL;
   const jiraApiToken = process.env.JIRA_API_TOKEN;
 
-  if (!jiraEmail || !jiraApiToken) {
-    throw new Error('JIRA not configured. Please set JIRA_EMAIL and JIRA_API_TOKEN environment variables.');
+  if (!jiraUrl || !jiraEmail || !jiraApiToken) {
+    throw new Error('JIRA not configured. Set JIRA_URL, JIRA_EMAIL, and JIRA_API_TOKEN in your environment.');
   }
 
   return { jiraUrl, jiraEmail, jiraApiToken };
