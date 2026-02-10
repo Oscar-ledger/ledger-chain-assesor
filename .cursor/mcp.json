@@ -1,0 +1,19 @@
+{
+  "mcpServers": {
+    "secforge": {
+      "command": "npx",
+      "args": [
+        "-y",
+        "mcp-remote",
+        "https://aq6utlt23d.execute-api.eu-central-1.amazonaws.com/v1/mcp/${SECFORGE_PROJECT_ID}",
+        "--transport",
+        "http-only",
+        "--header",
+        "Authorization:Bearer ${MCP_TOKEN}"
+      ],
+      "env": {
+        "MCP_TOKEN": "<Generate from SecForge Portal>"
+      }
+    }
+  }
+}
