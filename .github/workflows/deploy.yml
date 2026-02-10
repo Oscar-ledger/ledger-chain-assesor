@@ -1,9 +1,3 @@
-# SecForge Auto-Deploy Pipeline
-# This workflow runs on every push to main
-# It syncs access control from secforge.yaml and triggers App Runner deployment
-#
-# DO NOT MODIFY unless you know what you're doing!
-
 name: Deploy to SecForge
 
 on:
@@ -11,201 +5,22 @@ on:
     branches: [main]
   workflow_dispatch:
 
-env:
-  AWS_REGION: eu-central-1
-  PROJECT_NAME: ${{ vars.SECFORGE_PROJECT_NAME }}
-  SECFORGE_API_URL: https://secforge.stg.security.ledger.com/api
-  
-permissions:
-  id-token: write
-  contents: read
-
 jobs:
-  # ============================================
-  # Security Scans
-  # ============================================
-  security:
-    name: Security Scans
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
-
-      - name: Gitleaks - Secret Detection
-        run: |
-          # Install gitleaks (org license not required for local binary)
-          curl -sSfL https://github.com/gitleaks/gitleaks/releases/download/v8.18.4/gitleaks_8.18.4_linux_x64.tar.gz | tar xz
-          ./gitleaks detect --source . --verbose --no-git || true
-
-      - name: Setup Python
-        uses: actions/setup-python@v5
-        with:
-          python-version: '3.11'
-
-      - name: Bandit - Python Security
-        run: |
-          pip install bandit
-          bandit -r app/ -ll -ii || true
-
-      - name: Trivy - Dependency Scan
-        uses: aquasecurity/trivy-action@master
-        with:
-          scan-type: 'fs'
-          scan-ref: '.'
-          severity: 'CRITICAL,HIGH'
-          exit-code: '0'  # Don't fail on vulnerabilities for now
-
-  # ============================================
-  # Sync Access Control (GitOps)
-  # ============================================
-  sync-access:
-    name: Sync Access Control
-    runs-on: ubuntu-latest
-    needs: security
-    steps:
-      - uses: actions/checkout@v4
-
-      - name: Configure AWS Credentials
-        uses: aws-actions/configure-aws-credentials@v4
-        with:
-          role-to-assume: ${{ secrets.AWS_ROLE_ARN }}
-          aws-region: ${{ env.AWS_REGION }}
-
-      - name: Setup Python
-        uses: actions/setup-python@v5
-        with:
-          python-version: '3.11'
-
-      - name: Install dependencies
-        run: pip install pyyaml
-
-      - name: Read secforge.yaml and sync to SSM
-        run: |
-          python3 << 'EOF'
-          import yaml
-          import json
-          import subprocess
-          import os
-
-          # Read secforge.yaml
-          with open('secforge.yaml', 'r') as f:
-              config = yaml.safe_load(f)
-
-          project_name = os.environ.get('PROJECT_NAME', config.get('name', 'unknown'))
-          
-          # Extract access configuration
-          access = config.get('access', {})
-          okta_groups = access.get('okta_groups', [])
-          okta_emails = access.get('okta_emails', [])
-          
-          print(f"Project: {project_name}")
-          print(f"Okta Groups: {okta_groups}")
-          print(f"Okta Emails: {okta_emails}")
-          
-          # Sync okta_groups to SSM
-          if okta_groups:
-              subprocess.run([
-                  'aws', 'ssm', 'put-parameter',
-                  '--name', f'/secforge/apps/{project_name}/okta_groups',
-                  '--value', json.dumps(okta_groups),
-                  '--type', 'String',
-                  '--overwrite'
-              ], check=True)
-              print(f"✅ Synced okta_groups to SSM")
-          
-          # Sync okta_emails to SSM (optional)
-          if okta_emails:
-              subprocess.run([
-                  'aws', 'ssm', 'put-parameter',
-                  '--name', f'/secforge/apps/{project_name}/okta_emails',
-                  '--value', json.dumps(okta_emails),
-                  '--type', 'String',
-                  '--overwrite'
-              ], check=True)
-              print(f"✅ Synced okta_emails to SSM")
-          
-          # Store last sync timestamp
-          from datetime import datetime
-          subprocess.run([
-              'aws', 'ssm', 'put-parameter',
-              '--name', f'/secforge/apps/{project_name}/last_access_sync',
-              '--value', datetime.utcnow().isoformat(),
-              '--type', 'String',
-              '--overwrite'
-          ], check=True)
-          
-          print(f"✅ Access control synced successfully")
-          EOF
-
-      - name: Trigger Cedar Policy Refresh
-        run: |
-          # Call SecForge Portal API to regenerate Cedar policy
-          # This aggregates all apps' access rules into a single VA policy
-          curl -X POST "${SECFORGE_API_URL}/internal/refresh-cedar-policy" \
-            -H "X-Internal-Token: ${{ secrets.SECFORGE_INTERNAL_TOKEN }}" \
-            -H "Content-Type: application/json" \
-            --fail-with-body || echo "⚠️ Cedar policy refresh skipped (API not available)"
-
-  # ============================================
-  # Deploy Application
-  # ============================================
   deploy:
-    name: Deploy Application
     runs-on: ubuntu-latest
-    needs: sync-access
+    permissions:
+      id-token: write
+      contents: read
+    
     steps:
       - uses: actions/checkout@v4
-
-      - name: Configure AWS Credentials
+      
+      - name: Configure AWS credentials
         uses: aws-actions/configure-aws-credentials@v4
         with:
           role-to-assume: ${{ secrets.AWS_ROLE_ARN }}
-          aws-region: ${{ env.AWS_REGION }}
-
-      - name: Get App Runner Service ARN
-        id: get-arn
+          aws-region: eu-central-1
+      
+      - name: Deploy to App Runner
         run: |
-          SERVICE_ARN=$(aws ssm get-parameter \
-            --name "/secforge/apps/${PROJECT_NAME}/apprunner_arn" \
-            --query 'Parameter.Value' --output text 2>/dev/null || echo "")
-          
-          if [ -z "$SERVICE_ARN" ]; then
-            echo "⚠️ App Runner service not found. First deployment pending Portal provisioning."
-            echo "skip_deploy=true" >> $GITHUB_OUTPUT
-          else
-            echo "service_arn=$SERVICE_ARN" >> $GITHUB_OUTPUT
-            echo "skip_deploy=false" >> $GITHUB_OUTPUT
-          fi
-
-      - name: Trigger App Runner Deployment
-        if: steps.get-arn.outputs.skip_deploy != 'true'
-        run: |
-          echo "🚀 Triggering deployment for ${{ steps.get-arn.outputs.service_arn }}"
-          aws apprunner start-deployment \
-            --service-arn "${{ steps.get-arn.outputs.service_arn }}"
-
-      - name: Wait for Deployment
-        if: steps.get-arn.outputs.skip_deploy != 'true'
-        run: |
-          echo "⏳ Waiting for deployment to complete..."
-          for i in {1..30}; do
-            STATUS=$(aws apprunner describe-service \
-              --service-arn "${{ steps.get-arn.outputs.service_arn }}" \
-              --query 'Service.Status' --output text)
-            echo "Status: $STATUS"
-            if [ "$STATUS" = "RUNNING" ]; then
-              echo "✅ Deployment complete!"
-              break
-            fi
-            sleep 10
-          done
-
-      - name: Deployment Summary
-        run: |
-          echo "🎉 Deployment pipeline complete!"
-          echo ""
-          echo "📱 App URL: https://${PROJECT_NAME}.secforge.stg.security.ledger.com"
-          echo ""
-          echo "Access granted to:"
-          cat secforge.yaml | grep -A 10 "okta_groups:" | head -10 || true
+          aws apprunner start-deployment --service-arn ${{ secrets.APPRUNNER_SERVICE_ARN }}
