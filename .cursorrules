@@ -1,0 +1,59 @@
+# SecForge Project Rules (BMAD Light)
+
+## Project Context
+This is a SecForge application deployed on AWS App Runner.
+Built from SecForge template, follows Ledger security standards.
+
+## Tech Stack
+- Frontend: React 18, TypeScript, Vite
+- Backend: FastAPI, Python 3.11, SQLAlchemy
+- Database: PostgreSQL (managed by SecForge)
+- Styling: Lumen Design System
+
+## Code Style
+
+### TypeScript/React
+- Use functional components with hooks
+- Use TypeScript strict mode
+- Follow Lumen design system for styling
+- Use TanStack Query for data fetching
+- Use React Router v6 for navigation
+
+### Python/FastAPI
+- Use type hints on all functions
+- Use Pydantic for request/response models
+- Use async/await where possible
+- Use dependency injection for services
+
+## Security Guidelines
+- NEVER commit secrets (API keys, passwords, tokens)
+- Use environment variables for all configuration
+- All API calls go through /api proxy
+- Data classification must match project settings
+
+## File Structure
+```
+├── app/                  # Backend FastAPI
+│   ├── main.py          # Entry point
+│   ├── models/          # SQLAlchemy models
+│   └── routers/         # API routes
+├── frontend/            # React frontend
+│   └── src/
+│       ├── components/  # Reusable components
+│       └── pages/       # Page components
+└── .bmad/               # BMAD context
+```
+
+## Common Tasks
+
+### Add API endpoint
+1. Create router in `app/routers/`
+2. Register in `app/main.py`
+
+### Add page
+1. Create in `frontend/src/pages/`
+2. Add route in `App.tsx`
+
+### Add component
+1. Create in `frontend/src/components/`
+2. Use Lumen design tokens
