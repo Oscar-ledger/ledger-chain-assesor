@@ -1,77 +1,53 @@
-# SecForge Application Template
+# coin-integration-assesment
 
-This template provides a ready-to-deploy FastAPI application for AWS App Runner via SecForge.
+Created from BMAD Light template
 
-## Quick Start
+## Project Info
 
-Your application is automatically deployed when you push to `main`. No additional configuration needed!
+| Field | Value |
+|-------|-------|
+| **Owner** | oscar.morke (oscar.morke@ledger.fr) |
+| **Team** | oscar-morke-team |
+| **Classification** | C1 (Internal - Green) |
+| **Created** | 2026-02-10 |
 
-### Local Development
+## Access
+
+- **Production URL:** [https://coin-integration-assesment.secforge.stg.security.ledger.com/](https://coin-integration-assesment.secforge.stg.security.ledger.com/)
+- **Okta Groups:** All-Ledger
+
+## Development
 
 ```bash
-# Install dependencies
-pip install -r app/requirements.txt
+# Clone and run locally
+git clone https://github.com/ledger-sandbox/coin-integration-assesment.secforge.ledger.ai
+cd coin-integration-assesment.secforge.ledger.ai
 
-# Run locally
-cd app && uvicorn main:app --reload --port 8080
+# Backend
+pip install -r requirements.txt
+uvicorn app.main:app --reload
+
+# Frontend (if applicable)
+cd frontend
+npm install
+npm run dev
 ```
 
-Visit http://localhost:8080/docs for API documentation.
+## Architecture
 
-## Project Structure
+This app uses the standard SecForge stack:
+- **Backend:** FastAPI (Python 3.11)
+- **Frontend:** React + Vite + Tailwind CSS
+- **Infrastructure:** AWS App Runner + RDS (optional)
+- **Auth:** Okta SSO via AWS Verified Access
 
-```
-├── app/
-│   ├── main.py           # FastAPI application
-│   ├── requirements.txt  # Python dependencies
-│   └── database.py       # Database config (optional)
-├── .github/
-│   └── workflows/
-│       └── deploy.yml    # CI/CD workflow
-├── apprunner.yaml        # App Runner configuration
-├── secforge.yaml         # SecForge access control
-└── README.md
-```
+## Contributing
 
-## Configuration
+1. Create a feature branch
+2. Make your changes
+3. Open a Pull Request
+4. Get approval from CODEOWNERS
 
-### Environment Variables
+---
 
-| Variable | Description | Default |
-|----------|-------------|---------|
-| `ENVIRONMENT` | Environment name | `production` |
-| `DATABASE_URL` | Database connection string | - |
-| `APP_NAME` | Application name | `SecForge App` |
-
-### Access Control (`secforge.yaml`)
-
-Edit `secforge.yaml` to manage who can access your application:
-
-```yaml
-access:
-  okta_groups:
-    - "Your-Team-Name"
-```
-
-## Adding Database Support
-
-1. Uncomment database dependencies in `app/requirements.txt`
-2. Uncomment database imports in `app/main.py`
-3. Set `DATABASE_URL` in your environment or request RDS via SecForge
-
-## Deployment
-
-- **Auto-deploy**: Push to `main` branch triggers automatic deployment
-- **Manual deploy**: Go to Actions tab and run "Deploy" workflow
-
-## Endpoints
-
-| Endpoint | Description |
-|----------|-------------|
-| `GET /` | Welcome message |
-| `GET /health` | Health check (used by App Runner) |
-| `GET /docs` | Swagger API documentation |
-
-## Support
-
-For issues or questions, contact the Security team or open an issue in this repository.
+🚀 Built with [SecForge](https://secforge.ledger.ai) - Ledger's Internal App Platform
