@@ -1,0 +1,8 @@
+installation:
+  version: 6.0.0-alpha.23
+  installDate: 2026-01-27T10:23:35.492Z
+  lastUpdated: 2026-01-29T12:00:00.000Z
+modules:
+  - core
+ides:
+  - cursor
