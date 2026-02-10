@@ -1,0 +1,12 @@
+# SecForge CODEOWNERS
+# Security team reviews critical files
+
+# CI/CD and deployment configuration
+/.github/workflows/ @ledger-sandbox/security-team
+/apprunner.yaml @ledger-sandbox/security-team
+
+# Cursor AI configuration
+/.cursor/ @ledger-sandbox/security-team
+
+# Default owners for everything else
+* @ledger-sandbox/app-owners
