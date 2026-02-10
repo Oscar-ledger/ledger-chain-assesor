@@ -4,10 +4,11 @@
   "description": "AI-powered blockchain integration complexity assessment tool for Ledger",
   "private": true,
   "scripts": {
-    "dev": "next dev",
+    "dev": "next dev -p 3001",
     "build": "next build",
     "start": "next start",
-    "lint": "next lint"
+    "lint": "next lint",
+    "sync:jira": "tsx scripts/sync-jira-data.ts"
   },
   "dependencies": {
     "@google/generative-ai": "^0.24.1",
@@ -26,8 +27,9 @@
     "cmdk": "^0.2.0",
     "framer-motion": "^10.16.0",
     "lucide-react": "^0.263.1",
-    "next": "14.2.5",
+    "next": "^15.0.0",
     "openai": "^4.20.0",
+    "pdf-parse": "^2.4.5",
     "postcss": "^8.0.0",
     "react": "^18.3.1",
     "react-confetti-explosion": "^1.0.0",
@@ -41,8 +43,10 @@
     "zod": "^3.25.76"
   },
   "devDependencies": {
+    "dotenv": "^16.0.0",
     "eslint": "^8.0.0",
-    "eslint-config-next": "14.2.5"
+    "eslint-config-next": "^15.0.0",
+    "tsx": "^4.0.0"
   },
   "engines": {
     "node": ">=18.0.0"

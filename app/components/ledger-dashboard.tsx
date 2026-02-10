@@ -25,6 +25,8 @@ interface AssessmentResult {
     verifiedBy: string[];
     warning?: string;
   };
+  firmwareRelevance?: 'none' | 'low' | 'medium' | 'high';
+  requiresFirmwareSignOff?: boolean;
 }
 
 // Upcoming chains that are hot opportunities
@@ -45,7 +47,7 @@ export default function LedgerDashboard() {
   const stats = getPipelineStats();
   const wipChains = getCandidatesByStatus('WIP');
   const quickWins = getQuickWins();
-  const upcomingLaunches = getUpcomingLaunches(60);
+  const upcomingLaunches = getUpcomingLaunches();
 
   const handleAssess = async (chainName?: string) => {
     const name = chainName || searchTerm;
@@ -76,6 +78,8 @@ export default function LedgerDashboard() {
         tShirtSize: data.tShirtSize,
         jiraTicket: data.jiraTicket,
         source: data.source,
+        firmwareRelevance: data.firmwareRelevance,
+        requiresFirmwareSignOff: data.requiresFirmwareSignOff,
       });
       setSearchTerm('');
     } catch (error) {
@@ -102,7 +106,7 @@ export default function LedgerDashboard() {
             </div>
             <div className="flex items-center gap-8">
               <div className="text-center">
-                <div className="text-2xl font-bold" style={{ color: 'var(--ledger-green-bright)' }}>{LEDGER_STATS.total}</div>
+                <div className="text-2xl font-bold" style={{ color: 'var(--ledger-green-bright)' }}>{LEDGER_STATS.totalChains}</div>
                 <div className="text-xs" style={{ color: 'var(--text-muted)' }}>Supported</div>
               </div>
               <div className="text-center">
@@ -366,11 +370,11 @@ export default function LedgerDashboard() {
             {/* Stats */}
             <div className="grid grid-cols-2 gap-3">
               <div className="p-4 rounded-xl" style={{ background: 'linear-gradient(180deg, rgba(16, 185, 129, 0.1) 0%, var(--bg-card) 100%)', border: '1px solid rgba(16, 185, 129, 0.2)' }}>
-                <div className="text-2xl font-bold" style={{ color: 'var(--ledger-green-bright)' }}>{LEDGER_STATS.inLedgerLive}</div>
+                <div className="text-2xl font-bold" style={{ color: 'var(--ledger-green-bright)' }}>{LEDGER_STATS.ledgerWalletSupported}</div>
                 <div className="text-xs" style={{ color: 'var(--text-muted)' }}>In Ledger Live</div>
               </div>
               <div className="p-4 rounded-xl" style={{ background: 'linear-gradient(180deg, rgba(139, 92, 246, 0.1) 0%, var(--bg-card) 100%)', border: '1px solid rgba(139, 92, 246, 0.2)' }}>
-                <div className="text-2xl font-bold" style={{ color: 'var(--ledger-purple-light)' }}>{LEDGER_STATS.enterprise}</div>
+                <div className="text-2xl font-bold" style={{ color: 'var(--ledger-purple-light)' }}>{LEDGER_STATS.enterpriseSupported}</div>
                 <div className="text-xs" style={{ color: 'var(--text-muted)' }}>Enterprise</div>
               </div>
             </div>

@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { LEDGER_STATS } from '@/app/lib/ledger-support';
 import { getPipelineStats, getCandidatesByStatus, getQuickWins, PipelineCandidate } from '@/app/lib/integration-pipeline';
 
@@ -16,6 +16,17 @@ interface AssessmentResult {
   };
   whyThisComplexity?: string[];
   jiraTicket?: string;
+  firmwareRelevance?: 'none' | 'low' | 'medium' | 'high';
+  requiresFirmwareSignOff?: boolean;
+}
+
+export interface AwaitingAssessmentItem {
+  chainName: string;
+  source: 'pipeline' | 'jira';
+  jiraTicket?: string;
+  tier?: string;
+  tShirtSize?: string;
+  summary?: string;
 }
 
 export default function MinimalDashboard() {
@@ -23,11 +34,55 @@ export default function MinimalDashboard() {
   const [result, setResult] = useState<AssessmentResult | null>(null);
   const [loading, setLoading] = useState(false);
   const [activeTab, setActiveTab] = useState<'new' | 'wip' | 'quickwins'>('new');
+  const [awaitingChains, setAwaitingChains] = useState<AwaitingAssessmentItem[]>([]);
+  const [jiraConfigured, setJiraConfigured] = useState(false);
+  const hasAppliedAssessParam = useRef(false);
 
   const stats = getPipelineStats();
-  const newChains = getCandidatesByStatus('TECH_ASSESSMENT'); // NEW - need assessment
+  const byStatus = stats?.byStatus ?? { wip: 0, parking_lot: 0, tech_assessment: 0, completed: 0 };
   const wipChains = getCandidatesByStatus('WIP');
   const quickWins = getQuickWins();
+
+  // Pre-fill from ?assess=ChainName (e.g. from Integration Roadmap "Get quick estimate")
+  useEffect(() => {
+    if (typeof window === 'undefined' || hasAppliedAssessParam.current) return;
+    const params = new URLSearchParams(window.location.search);
+    const assess = params.get('assess')?.trim();
+    if (assess) {
+      hasAppliedAssessParam.current = true;
+      setSearchTerm(assess);
+    }
+  }, []);
+
+  useEffect(() => {
+    let cancelled = false;
+    fetch('/api/pipeline/awaiting-assessment')
+      .then((res) => (res.ok ? res.json() : { merged: [], jiraConfigured: false }))
+      .then((data) => {
+        if (cancelled) return;
+        const merged = Array.isArray(data?.merged) ? data.merged : getCandidatesByStatus('TECH_ASSESSMENT').map((c) => ({
+          chainName: c.chainName,
+          source: 'pipeline' as const,
+          jiraTicket: c.jiraTicket,
+          tier: c.tier,
+          tShirtSize: c.tShirtSize,
+        }));
+        setAwaitingChains(merged);
+        setJiraConfigured(Boolean(data?.jiraConfigured));
+      })
+      .catch(() => {
+        if (!cancelled) {
+          setAwaitingChains(getCandidatesByStatus('TECH_ASSESSMENT').map((c) => ({
+            chainName: c.chainName,
+            source: 'pipeline' as const,
+            jiraTicket: c.jiraTicket,
+            tier: c.tier,
+            tShirtSize: c.tShirtSize,
+          })));
+        }
+      });
+    return () => { cancelled = true; };
+  }, []);
 
   const handleAssess = async (name?: string) => {
     const chainName = name || searchTerm;
@@ -48,6 +103,8 @@ export default function MinimalDashboard() {
         source: data.source,
         whyThisComplexity: data.whyThisComplexity,
         jiraTicket: data.jiraTicket,
+        firmwareRelevance: data.firmwareRelevance,
+        requiresFirmwareSignOff: data.requiresFirmwareSignOff,
       });
       setSearchTerm('');
     } catch (e) {
@@ -55,6 +112,8 @@ export default function MinimalDashboard() {
     }
     setLoading(false);
   };
+
+  const newChainsCount = awaitingChains.length;
 
   const TabButton = ({ id, label, count }: { id: 'new' | 'wip' | 'quickwins'; label: string; count: number }) => (
     <button
@@ -125,7 +184,7 @@ export default function MinimalDashboard() {
               <a href="/config" className="text-gray-500 hover:text-gray-900">config</a>
             </nav>
           </div>
-          <span className="text-sm text-gray-400">{LEDGER_STATS.total} supported</span>
+          <span className="text-sm text-gray-400">{LEDGER_STATS.totalChains} supported</span>
         </div>
       </header>
 
@@ -196,21 +255,23 @@ export default function MinimalDashboard() {
                 </p>
               )}
 
-              <div className="flex gap-2 pt-2 border-t border-gray-100">
+              <div className="flex flex-wrap items-center gap-2 pt-2 border-t border-gray-100">
                 <button 
                   onClick={() => {
-                    navigator.clipboard.writeText(`${result.chainName}: ${result.complexity} complexity, ~${result.estimatedWeeks} weeks`);
+                    navigator.clipboard.writeText(`[Integration] ${result.chainName} - ${result.complexity} complexity, ~${result.estimatedWeeks} weeks`);
                   }}
                   className="px-3 py-2 text-sm text-gray-600 hover:bg-gray-100 rounded-lg transition-colors"
                 >
-                  Copy
+                  Copy summary
                 </button>
-                <button 
-                  onClick={() => window.open('https://ledgerhq.atlassian.net/secure/CreateIssue.jspa', '_blank')}
-                  className="px-3 py-2 text-sm text-gray-600 hover:bg-gray-100 rounded-lg transition-colors"
+                <a
+                  href="https://ledgerhq.atlassian.net/secure/CreateIssue.jspa"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-sm text-blue-600 hover:underline"
                 >
-                  Create JIRA
-                </button>
+                  Open Jira → new issue
+                </a>
                 <button 
                   onClick={() => setResult(null)}
                   className="px-3 py-2 text-sm text-gray-400 hover:text-gray-600 rounded-lg transition-colors ml-auto"
@@ -224,27 +285,27 @@ export default function MinimalDashboard() {
 
         {/* Stats row */}
         <div className="grid grid-cols-4 gap-4 mb-8">
-          <div className="p-4 border border-gray-100 rounded-xl">
-            <div className="text-2xl font-semibold">{LEDGER_STATS.total}</div>
-            <div className="text-sm text-gray-500">Supported</div>
+          <div className="p-4 border border-gray-100 rounded-xl" title="Chains in this app's list (ledger-support.ts). Update that file from internal docs to add more.">
+            <div className="text-2xl font-semibold">{LEDGER_STATS.totalChains}</div>
+            <div className="text-sm text-gray-500">Chains in this app&apos;s list</div>
           </div>
           <div className="p-4 border border-gray-100 rounded-xl">
-            <div className="text-2xl font-semibold text-amber-600">{newChains.length}</div>
+            <div className="text-2xl font-semibold text-amber-600">{newChainsCount}</div>
             <div className="text-sm text-gray-500">Need Assessment</div>
           </div>
           <div className="p-4 border border-gray-100 rounded-xl">
-            <div className="text-2xl font-semibold">{stats.byStatus.wip}</div>
+            <div className="text-2xl font-semibold">{byStatus.wip}</div>
             <div className="text-sm text-gray-500">In Progress</div>
           </div>
           <div className="p-4 border border-gray-100 rounded-xl">
-            <div className="text-2xl font-semibold">{stats.byStatus.parking_lot}</div>
+            <div className="text-2xl font-semibold">{byStatus.parking_lot}</div>
             <div className="text-sm text-gray-500">Pipeline</div>
           </div>
         </div>
 
         {/* Tabs */}
         <div className="flex gap-2 mb-4">
-          <TabButton id="new" label="New" count={newChains.length} />
+          <TabButton id="new" label="Awaiting assessment" count={newChainsCount} />
           <TabButton id="wip" label="In Progress" count={wipChains.length} />
           <TabButton id="quickwins" label="Quick Wins" count={quickWins.length} />
         </div>
@@ -254,13 +315,51 @@ export default function MinimalDashboard() {
           {activeTab === 'new' && (
             <div>
               <p className="text-sm text-gray-500 mb-4">
-                Chains awaiting technical assessment - click to get quick estimate
+                <span title="Confluence = internal roadmap (manual sync). Jira = live tech-assessment issues when configured.">Source: Confluence pipeline{jiraConfigured ? ' + Jira' : ''}</span>. Click a row to get a quick estimate.
               </p>
-              {newChains.length === 0 ? (
+              {awaitingChains.length === 0 ? (
                 <p className="text-gray-400 py-4">No chains awaiting assessment</p>
               ) : (
-                newChains.map((chain) => (
-                  <ChainRow key={chain.chainName} chain={chain} isNew />
+                awaitingChains.map((item) => (
+                  <div
+                    key={item.source === 'jira' ? item.jiraTicket ?? item.chainName : item.chainName}
+                    onClick={() => handleAssess(item.chainName)}
+                    className="flex items-center justify-between py-3 px-4 -mx-4 rounded-lg cursor-pointer hover:bg-gray-50 transition-colors"
+                  >
+                    <div className="flex items-center gap-3">
+                      <div className="w-8 h-8 rounded-full bg-gray-100 flex items-center justify-center text-xs font-medium text-gray-600">
+                        {item.chainName.slice(0, 2).toUpperCase()}
+                      </div>
+                      <div>
+                        <div className="font-medium text-gray-900">{item.chainName}</div>
+                        <div className="text-xs text-gray-400 flex items-center gap-2">
+                          {item.tier && item.tier}
+                          {item.tShirtSize && ` · ${item.tShirtSize}`}
+                          <span
+                            title={item.source === 'jira' ? 'From Jira tech-assessment issues' : 'From Confluence pipeline (internal roadmap, manual sync)'}
+                            className={`text-[10px] ${item.source === 'jira' ? 'text-amber-600' : 'text-slate-500'}`}
+                            style={{ cursor: 'default' }}
+                          >
+                            {item.source === 'jira' ? 'Jira' : 'Confluence'}
+                          </span>
+                        </div>
+                      </div>
+                    </div>
+                    <div className="flex items-center gap-2">
+                      {item.jiraTicket && (
+                        <a
+                          href={`https://ledgerhq.atlassian.net/browse/${item.jiraTicket}`}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          onClick={(e) => e.stopPropagation()}
+                          className="text-xs text-blue-600 hover:underline"
+                        >
+                          {item.jiraTicket}
+                        </a>
+                      )}
+                      <span className="px-2 py-0.5 rounded bg-purple-100 text-purple-700 text-xs font-medium">New</span>
+                    </div>
+                  </div>
                 ))
               )}
             </div>
@@ -289,11 +388,14 @@ export default function MinimalDashboard() {
           )}
         </div>
 
-        {/* Quick access */}
+        {/* Quick access: chains to try (from pipeline awaiting list, or example names — excludes already-supported like Monad/Berachain/ALEO) */}
         <div className="mt-8 text-center">
-          <p className="text-xs text-gray-400 mb-3">Popular chains</p>
+          <p className="text-xs text-gray-400 mb-3">Example chains to assess (from pipeline)</p>
           <div className="flex flex-wrap justify-center gap-2">
-            {['Monad', 'Berachain', 'ALEO', 'Pharos', 'Ronin', 'Midnight'].map((chain) => (
+            {(awaitingChains.length >= 6
+              ? awaitingChains.slice(0, 6).map((item) => item.chainName)
+              : ['Pharos', 'Ronin', 'Midnight', 'Hemi', 'Theta', 'Zetachain']
+            ).map((chain) => (
               <button
                 key={chain}
                 onClick={() => handleAssess(chain)}

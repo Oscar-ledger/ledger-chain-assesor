@@ -16,7 +16,7 @@ export interface RuleBasedAssessment {
   
   // Sales Metrics
   marketOpportunity: 'CRITICAL' | 'HIGH' | 'MEDIUM' | 'LOW';
-  recommendedPriority: 'P0' | 'P1' | 'P2' | 'P3';
+  recommendedPriority: 'P0' | 'P1' | 'P2' | 'P3' | 'DONE';
   
   // Clear Reasoning
   whyThisComplexity: string[];
@@ -33,6 +33,10 @@ export interface RuleBasedAssessment {
   chainType: string;
   matchedRules: string[];
   confidence: number; // 0-100
+
+  // Firmware / engineering sign-off (device app, new crypto, secure element)
+  firmwareRelevance?: 'none' | 'low' | 'medium' | 'high';
+  requiresFirmwareSignOff?: boolean;
 }
 
 interface ChainPattern {
@@ -139,6 +143,25 @@ const COMPLEXITY_RULES: ChainPattern[] = [
 ];
 
 /**
+ * Firmware relevance and engineering sign-off for device app / secure element.
+ * HIGH complexity (privacy, ZK, novel crypto) or custom curves → requires sign-off.
+ */
+function getFirmwareSignOff(
+  complexity: ComplexityLevel,
+  matchedRule: ChainPattern,
+  normalizedName: string
+): { firmwareRelevance: 'none' | 'low' | 'medium' | 'high'; requiresFirmwareSignOff: boolean } {
+  const privacyOrZK = ['monero', 'zcash', 'ironfish', 'aleo', 'penumbra', 'aztec', 'noir', 'mina'].some(p => normalizedName.includes(p));
+  if (complexity === 'HIGH' || privacyOrZK) {
+    return { firmwareRelevance: 'high', requiresFirmwareSignOff: true };
+  }
+  if (complexity === 'MEDIUM') {
+    return { firmwareRelevance: 'medium', requiresFirmwareSignOff: true };
+  }
+  return { firmwareRelevance: 'low', requiresFirmwareSignOff: false };
+}
+
+/**
  * TVL-based market opportunity scoring
  */
 function calculateMarketOpportunity(tvl?: number, chainRank?: number): 'CRITICAL' | 'HIGH' | 'MEDIUM' | 'LOW' {
@@ -190,13 +213,66 @@ export function assessChainComplexity(
 ): RuleBasedAssessment {
   const normalizedName = chainName.toLowerCase().trim();
   
-  // Check if already supported (import dynamically to avoid circular deps)
+  // FIRST: Check Ledger support database (source of truth for what's supported)
+  try {
+    const { getChainSupport, getSupportLabel } = require('./ledger-support');
+    const support = getChainSupport(chainName);
+    
+    if (support) {
+      const supportLabel = getSupportLabel(support);
+      const isFullySupported = support.ledgerWallet === 'yes';
+      const isFeatureFlagged = support.ledgerWallet === 'feature-flagged';
+      
+      if (isFullySupported || isFeatureFlagged) {
+        // Chain is ALREADY SUPPORTED in Ledger
+        return {
+          complexity: 'LOW' as ComplexityLevel, // Already done
+          complexityScore: 0, // No additional work
+          estimatedWeeks: 0,
+          estimatedCost: '$0 (Already integrated)',
+          marketOpportunity: 'SUPPORTED' as any,
+          recommendedPriority: 'DONE' as any,
+          whyThisComplexity: [
+            `✅ ${chainName} is already integrated in Ledger`,
+            `Support Level: ${supportLabel}`,
+            `Category: ${support.category}`,
+            support.enterprise === 'yes' ? '🏢 Enterprise support available' : 
+            support.enterprise === 'soon' ? '🏢 Enterprise support coming soon' : ''
+          ].filter(Boolean),
+          keyTechnicalFactors: [
+            `Device App: ${support.deviceApp ? '✅ Available' : '❌ Not available'}`,
+            `Ledger Wallet: ${support.ledgerWallet === 'yes' ? '✅ Full support' : '🔶 Beta (Feature flagged)'}`,
+            `Enterprise: ${support.enterprise === 'yes' ? '✅ Supported' : support.enterprise === 'soon' ? '🔜 Coming soon' : '❌ Not available'}`
+          ],
+          businessOpportunity: isFeatureFlagged 
+            ? ['🔶 Feature flagged - opportunity to promote to full support', '📊 Monitor user adoption metrics']
+            : ['✅ Fully integrated - focus on maintenance and improvements'],
+          competitivePosition: ['✅ Ledger already supports this chain'],
+          nextSteps: isFeatureFlagged 
+            ? ['📊 Review feature flag adoption metrics', '🚀 Consider promoting to full support', '📋 Gather user feedback']
+            : ['✅ No action needed - already supported', '📊 Monitor for upgrade opportunities'],
+          redFlags: [],
+          goToMarketStrategy: isFeatureFlagged 
+            ? '🔶 Feature flagged - available in Ledger Live with feature flag enabled'
+            : '✅ Fully supported in Ledger Live',
+          chainType: support.category,
+          matchedRules: [`Ledger Support DB: ${supportLabel}`],
+          confidence: 100,
+          firmwareRelevance: 'none',
+          requiresFirmwareSignOff: false
+        };
+      }
+    }
+  } catch (e) {
+    // Ledger support database not available
+  }
+  
+  // SECOND: Check integration database for historical data
   try {
     const { isChainSupported, getIntegrationRecord } = require('./integration-database');
     if (isChainSupported(chainName)) {
       const record = getIntegrationRecord(chainName);
       if (record) {
-        // Return assessment based on actual historical data
         return {
           complexity: record.actualComplexity || record.initialComplexityEstimate || 'MEDIUM',
           complexityScore: record.actualComplexity === 'LOW' ? 25 : 
@@ -224,12 +300,89 @@ export function assessChainComplexity(
           goToMarketStrategy: '✅ Already supported in Ledger Live',
           chainType: record.family,
           matchedRules: ['Already supported - using historical data'],
-          confidence: 100
+          confidence: 100,
+          firmwareRelevance: 'none',
+          requiresFirmwareSignOff: false
         };
       }
     }
   } catch (e) {
     // Integration database not available, continue with normal assessment
+  }
+  
+  // THIRD: Check integration pipeline for chains in progress
+  try {
+    const { getPipelineCandidate, INTEGRATION_OBJECTIVES_2026 } = require('./integration-pipeline');
+    const pipelineEntry = getPipelineCandidate(chainName);
+    
+    if (pipelineEntry) {
+      const tierComplexity: Record<string, ComplexityLevel> = {
+        'STANDARD': 'LOW',
+        'ADVANCED': 'MEDIUM',
+        'COMPLEX': 'HIGH'
+      };
+      const complexity = tierComplexity[pipelineEntry.tier] || 'MEDIUM';
+      const weeks = pipelineEntry.tShirtSize 
+        ? INTEGRATION_OBJECTIVES_2026.tShirtToWeeks[pipelineEntry.tShirtSize]
+        : (complexity === 'LOW' ? 3 : complexity === 'MEDIUM' ? 8 : 14);
+      const cost = pipelineEntry.tShirtSize
+        ? INTEGRATION_OBJECTIVES_2026.tShirtToCost[pipelineEntry.tShirtSize]
+        : (complexity === 'LOW' ? 15000 : complexity === 'MEDIUM' ? 40000 : 80000);
+      
+      const statusEmoji: Record<string, string> = {
+        'WIP': '🔄',
+        'PARKING_LOT': '⏸️',
+        'TECH_ASSESSMENT': '🔍',
+        'COMPLETED': '✅',
+        'CANCELLED': '❌'
+      };
+      
+      return {
+        complexity,
+        complexityScore: complexity === 'LOW' ? 25 : complexity === 'MEDIUM' ? 55 : 85,
+        estimatedWeeks: weeks,
+        estimatedCost: `$${(cost / 1000).toFixed(0)}K (${pipelineEntry.tShirtSize || 'estimated'})`,
+        marketOpportunity: 'HIGH' as any, // In pipeline = already evaluated positively
+        recommendedPriority: pipelineEntry.status === 'WIP' ? 'P0' : 'P1' as any,
+        whyThisComplexity: [
+          `${statusEmoji[pipelineEntry.status] || '📋'} In Ledger Pipeline: ${pipelineEntry.status.replace('_', ' ')}`,
+          `Tier: ${pipelineEntry.tier}`,
+          pipelineEntry.tShirtSize ? `T-Shirt Size: ${pipelineEntry.tShirtSize}` : '',
+          `Device App: ${pipelineEntry.deviceAppStatus}`
+        ].filter(Boolean),
+        keyTechnicalFactors: [
+          `Device App Status: ${pipelineEntry.deviceAppStatus}`,
+          pipelineEntry.notes || ''
+        ].filter(Boolean),
+        businessOpportunity: [
+          `📋 Already in Ledger 2026 pipeline`,
+          `🎯 Tier ${pipelineEntry.tier} integration candidate`
+        ],
+        competitivePosition: [
+          pipelineEntry.status === 'WIP' ? '🔄 Active development in progress' : 
+          pipelineEntry.status === 'TECH_ASSESSMENT' ? '🔍 Under technical evaluation' :
+          '⏸️ In backlog - awaiting prioritization'
+        ],
+        nextSteps: pipelineEntry.status === 'WIP' 
+          ? ['🔄 Integration already in progress', '📊 Check JIRA for latest status']
+          : pipelineEntry.status === 'TECH_ASSESSMENT'
+          ? ['🔍 Technical assessment in progress', '📋 Complete tech questionnaire', '📊 Await assessment results']
+          : ['📋 Review current pipeline priority', '🗓️ Consider for Q2 planning', '📊 Re-evaluate business case'],
+        redFlags: pipelineEntry.status === 'PARKING_LOT' 
+          ? ['⏸️ Currently in parking lot - may need business justification to activate']
+          : [],
+        goToMarketStrategy: pipelineEntry.status === 'WIP'
+          ? `🔄 In development - track progress in JIRA (BIED project)`
+          : `📋 In ${pipelineEntry.tier.toLowerCase()} tier pipeline - ${pipelineEntry.status.replace('_', ' ').toLowerCase()}`,
+        chainType: pipelineEntry.tier,
+        matchedRules: [`Pipeline: ${pipelineEntry.status}`],
+        confidence: 95,
+        firmwareRelevance: pipelineEntry.tier === 'COMPLEX' ? 'high' : pipelineEntry.tier === 'ADVANCED' ? 'medium' : 'low',
+        requiresFirmwareSignOff: pipelineEntry.tier !== 'STANDARD'
+      };
+    }
+  } catch (e) {
+    // Pipeline database not available, continue with normal assessment
   }
   
   // Find matching rule
@@ -254,9 +407,20 @@ export function assessChainComplexity(
   const marketOpportunity = calculateMarketOpportunity(tvl, chainRank);
   const priority = calculatePriority(matchedRule.complexity, marketOpportunity);
   
-  // Build reasoning
-  const whyThisComplexity: string[] = [matchedRule.reasoning];
-  
+  // Build reasoning: primary rule + why this tier + pattern matched
+  const matchedPattern = matchedRule.patterns.find(p => normalizedName.includes(p)) || matchedRule.patterns[0] || normalizedName;
+  const whyThisComplexity: string[] = [
+    matchedRule.reasoning,
+    `Classification: ${matchedPattern} → ${matchedRule.complexity} (score ${complexityScore}/100).`,
+  ];
+  if (matchedRule.complexity === 'LOW') {
+    whyThisComplexity.push('Similar EVM/Bitcoin-style chains typically ship in 2–4 weeks with 1 engineer; low risk.');
+  } else if (matchedRule.complexity === 'MEDIUM') {
+    whyThisComplexity.push('Similar custom-VM chains often take 6–12 weeks and benefit from a detailed tech assessment first.');
+  } else {
+    whyThisComplexity.push('Similar high-complexity integrations (ZK, novel crypto) usually need 12+ weeks and dedicated R&D.');
+  }
+
   const keyTechnicalFactors: string[] = [];
   if (matchedRule.complexity === 'LOW') {
     keyTechnicalFactors.push('✓ Standard architecture (EVM/Bitcoin-based)');
@@ -273,6 +437,11 @@ export function assessChainComplexity(
     keyTechnicalFactors.push('⚠ Limited tooling and documentation');
     keyTechnicalFactors.push('⚠ Requires significant R&D');
     keyTechnicalFactors.push('⚠ Security audit complexity high');
+  }
+
+  const { firmwareRelevance, requiresFirmwareSignOff } = getFirmwareSignOff(matchedRule.complexity, matchedRule, normalizedName);
+  if (requiresFirmwareSignOff) {
+    keyTechnicalFactors.push('🔐 Device app / firmware: requires engineering sign-off before production');
   }
   
   // Business opportunity
@@ -362,6 +531,7 @@ export function assessChainComplexity(
   // Confidence score (higher for pattern matches)
   const confidence = matchedRule.patterns[0] !== normalizedName ? 90 : 60;
   
+  // Determine the actual chain type (find which pattern matched) — matchedPattern already set above
   return {
     complexity: matchedRule.complexity,
     complexityScore,
@@ -376,9 +546,11 @@ export function assessChainComplexity(
     nextSteps,
     redFlags,
     goToMarketStrategy,
-    chainType: matchedRule.patterns[0],
+    chainType: matchedPattern, // Use the actual matched pattern, not patterns[0]
     matchedRules: [matchedRule.reasoning],
-    confidence
+    confidence,
+    firmwareRelevance,
+    requiresFirmwareSignOff
   };
 }
 

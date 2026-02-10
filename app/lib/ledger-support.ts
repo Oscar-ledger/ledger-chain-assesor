@@ -58,7 +58,6 @@ export const LEDGER_CHAINS: Record<string, LedgerChainSupport> = {
   'Linea': { category: 'EVM', ledgerWallet: 'yes', deviceApp: true, enterprise: null },
   'Lukso': { category: 'EVM', ledgerWallet: 'yes', deviceApp: true, enterprise: null },
   'Metis': { category: 'EVM', ledgerWallet: 'yes', deviceApp: true, enterprise: null },
-  'Monad': { category: 'EVM L2', ledgerWallet: 'yes', deviceApp: true, enterprise: null },
   'Moonbeam': { category: 'EVM', ledgerWallet: 'yes', deviceApp: true, enterprise: null },
   'Moonriver': { category: 'EVM', ledgerWallet: 'yes', deviceApp: true, enterprise: null },
   'Neon EVM': { category: 'EVM', ledgerWallet: 'yes', deviceApp: true, enterprise: null },
@@ -73,6 +72,7 @@ export const LEDGER_CHAINS: Record<string, LedgerChainSupport> = {
   'Syscoin': { category: 'EVM', ledgerWallet: 'yes', deviceApp: true, enterprise: null },
   'Telos': { category: 'EVM', ledgerWallet: 'yes', deviceApp: true, enterprise: null },
   'ZKsync': { category: 'EVM', ledgerWallet: 'yes', deviceApp: true, enterprise: null },
+  'Monad': { category: 'EVM', ledgerWallet: 'yes', deviceApp: true, enterprise: null },
 
   // Feature Flagged (Beta/Testing)
   'Berachain': { category: 'EVM', ledgerWallet: 'feature-flagged', deviceApp: true, enterprise: null },

@@ -14,6 +14,10 @@ import {
   IntegrationRecord 
 } from './integration-database';
 import { RuleBasedAssessment } from './rule-based-assessment';
+import {
+  getReferenceReposForContext,
+  formatReferenceReposForPrompt,
+} from '@/app/config/reference-repos';
 
 /**
  * Build enhanced assessment prompt with historical context
@@ -173,6 +177,8 @@ ${complexityRules}
 - **Estimated Cost**: ${assessment.estimatedCost}
 - **Market Opportunity**: ${assessment.marketOpportunity}
 - **Priority**: ${assessment.recommendedPriority}
+${assessment.firmwareRelevance != null ? `- **Firmware relevance**: ${assessment.firmwareRelevance}` : ''}
+${assessment.requiresFirmwareSignOff ? '- **Requires engineering sign-off**: Yes (device app / secure element / new crypto)' : ''}
 
 ## TECHNICAL FACTORS:
 ${assessment.keyTechnicalFactors.map(f => `- ${f}`).join('\n')}
@@ -181,6 +187,7 @@ ${assessment.keyTechnicalFactors.map(f => `- ${f}`).join('\n')}
 ${assessment.businessOpportunity.map(o => `- ${o}`).join('\n')}
 
 ${historicalContext}
+${formatReferenceReposForPrompt(getReferenceReposForContext(assessment.chainType))}
 
 ## LEDGER INTEGRATION REQUIREMENTS:
 - Hardware wallet compatibility and security requirements
@@ -191,6 +198,7 @@ ${historicalContext}
 - Network reliability and uptime requirements
 - Developer documentation and community support
 - Testing and auditing requirements
+- **Firmware / device app**: If the integration touches device firmware, new cryptography, or secure element usage, state the firmware impact (none/low/medium/high) and that **engineering sign-off is required** before production.
 
 ## ANALYSIS REQUIREMENTS:
 
@@ -211,13 +219,15 @@ Provide a detailed assessment in this exact JSON format:
 {
   "complexity": "LOW|MEDIUM|HIGH",
   "estimatedTimeframe": "X weeks/months",
-  "technicalReasoning": "Comprehensive analysis that references historical data and lessons learned from similar integrations. ONLY reference data provided above.",
+  "technicalReasoning": "In 2-4 sentences, explain why you chose this complexity level (LOW/MEDIUM/HIGH), citing specific technical factors (VM type, signing model, docs, tooling) and, if possible, comparison to similar past integrations from the data above. ONLY reference data provided above.",
   "actionChecklist": ["Specific, actionable tasks - consider past blockers from historical data"],
   "redFlags": ["Critical issues - reference similar past blockers from provided historical context"],
   "recommendations": ["Strategic recommendations - apply lessons learned from provided historical data"],
   "confidence": 85,
   "historicalComparison": "How this compares to similar past integrations (ONLY reference integrations mentioned in historical context above)",
-  "riskFactors": ["Risks based on past blockers and challenges from provided historical data"]
+  "riskFactors": ["Risks based on past blockers and challenges from provided historical data"],
+  "firmwareImpact": "none|low|medium|high - likelihood and scope of firmware/secure-element changes",
+  "requiresEngineeringSignOff": true|false
 }
 
 **REMEMBER**: Only reference actual historical data provided above. Do not invent or assume any integration details. If historical data is not available, state that clearly.`;

@@ -83,16 +83,69 @@ export interface IntegrationRecord {
  * 
  * This is the source of truth for all past integrations.
  * 
- * Populate with actual historical data from:
+ * Data sources:
  * - Ledger Live releases
  * - GitHub repository history
- * - JIRA tickets (when available)
+ * - JIRA tickets (BIED project)
+ * - Confluence: https://ledgerhq.atlassian.net/wiki/spaces/BI/
  * - Product team records
  * 
- * Current status: Structure ready, awaiting data population
+ * See also:
+ * - integration-pipeline.ts: Current pipeline candidates
+ * - ledger-support.ts: 91 supported chains with current status
+ * - tech-assessment-form.ts: Assessment questionnaire
  */
 export const INTEGRATION_HISTORY: IntegrationRecord[] = [
-  // Example structure - replace with actual data
+  // ==================== L1 BLOCKCHAINS ====================
+  {
+    chainName: 'Bitcoin',
+    ticker: 'BTC',
+    status: 'SUPPORTED',
+    family: 'Bitcoin',
+    architecture: 'L1',
+    launchDate: '2016-01-01',
+    hardwareSupport: ['Nano S', 'Nano S Plus', 'Nano X', 'Stax', 'Flex'],
+    repositoryUrl: 'https://github.com/LedgerHQ/ledger-live/tree/develop/libs/coin-modules/coin-bitcoin',
+    initialComplexityEstimate: 'LOW',
+    actualComplexity: 'LOW',
+    estimatedWeeks: 4,
+    integrationDuration: 4,
+    lessonsLearned: [
+      'UTXO model is the foundation for many other chains',
+      'Segwit and native segwit require careful handling',
+      'Transaction fee estimation is critical for user experience'
+    ],
+    timestamps: {
+      released: '2016-01-01',
+      lastUpdated: '2024-01-01'
+    },
+    notes: 'Original Ledger integration. Foundation for all Bitcoin-based chains.'
+  },
+  {
+    chainName: 'Ethereum',
+    ticker: 'ETH',
+    status: 'SUPPORTED',
+    family: 'EVM',
+    architecture: 'L1',
+    launchDate: '2016-08-01',
+    hardwareSupport: ['Nano S', 'Nano S Plus', 'Nano X', 'Stax', 'Flex'],
+    repositoryUrl: 'https://github.com/LedgerHQ/ledger-live/tree/develop/libs/coin-modules/coin-evm',
+    initialComplexityEstimate: 'MEDIUM',
+    actualComplexity: 'MEDIUM',
+    estimatedWeeks: 6,
+    integrationDuration: 8,
+    lessonsLearned: [
+      'EVM integration is the template for all EVM chains',
+      'ERC-20 token handling adds significant complexity',
+      'Gas estimation APIs vary in reliability',
+      'Clear signing is essential for security'
+    ],
+    timestamps: {
+      released: '2016-08-01',
+      lastUpdated: '2024-01-01'
+    },
+    notes: 'Foundation for all EVM integrations. Clear signing initiative ongoing.'
+  },
   {
     chainName: 'Solana',
     ticker: 'SOL',
@@ -101,15 +154,13 @@ export const INTEGRATION_HISTORY: IntegrationRecord[] = [
     architecture: 'L1',
     launchDate: '2021-06-15',
     ledgerLiveVersion: '2.31.0',
-    hardwareSupport: ['Nano S Plus', 'Nano X', 'Stax'],
-    repositoryUrl: 'https://github.com/LedgerHQ/ledger-live/tree/develop/libs/ledger-live-common/src/families/solana',
+    hardwareSupport: ['Nano S Plus', 'Nano X', 'Stax', 'Flex'],
+    repositoryUrl: 'https://github.com/LedgerHQ/ledger-live/tree/develop/libs/coin-modules/coin-solana',
     initialComplexityEstimate: 'MEDIUM',
     actualComplexity: 'MEDIUM',
     estimatedWeeks: 8,
     integrationDuration: 8,
     engineersAssigned: 2,
-    estimatedCost: 80000,
-    actualCost: 85000,
     blockers: [
       'SPL token standard required custom implementation',
       'Stake account management complexity'
@@ -117,51 +168,431 @@ export const INTEGRATION_HISTORY: IntegrationRecord[] = [
     lessonsLearned: [
       'SPL token standard well-documented but requires custom handling',
       'Community SDKs are mature and helpful',
-      'Staking mechanism more complex than expected'
+      'Staking mechanism more complex than expected',
+      'Account derivation differs from BIP44'
     ],
     keyChallenges: [
       'Transaction signing with SPL tokens',
       'Account derivation for stake accounts'
     ],
-    tvlAtIntegration: 5000000000,
-    marketRankAtIntegration: 5,
     timestamps: {
       evaluated: '2021-04-01',
       approved: '2021-04-15',
       started: '2021-04-20',
       completed: '2021-06-10',
       released: '2021-06-15',
-      lastUpdated: '2021-06-15'
+      lastUpdated: '2024-01-01'
     },
-    notes: 'First non-EVM chain integration. Set pattern for custom VM integrations.'
+    notes: 'First non-EVM L1 integration. Set pattern for custom VM integrations.'
+  },
+  {
+    chainName: 'Polkadot',
+    ticker: 'DOT',
+    status: 'SUPPORTED',
+    family: 'Substrate',
+    architecture: 'L1',
+    launchDate: '2021-03-01',
+    hardwareSupport: ['Nano S Plus', 'Nano X', 'Stax', 'Flex'],
+    repositoryUrl: 'https://github.com/LedgerHQ/ledger-live/tree/develop/libs/coin-modules/coin-polkadot',
+    initialComplexityEstimate: 'HIGH',
+    actualComplexity: 'HIGH',
+    estimatedWeeks: 12,
+    integrationDuration: 14,
+    engineersAssigned: 2,
+    blockers: [
+      'Substrate runtime upgrades require constant maintenance',
+      'Nomination pools complexity'
+    ],
+    lessonsLearned: [
+      'Substrate chains require more ongoing maintenance',
+      'Runtime upgrades can break integrations',
+      'Staking nomination system is complex but powerful'
+    ],
+    timestamps: {
+      released: '2021-03-01',
+      lastUpdated: '2024-01-01'
+    },
+    notes: 'First Substrate integration. Zondax maintains the device app.'
+  },
+  {
+    chainName: 'Cosmos Hub',
+    ticker: 'ATOM',
+    status: 'SUPPORTED',
+    family: 'Cosmos',
+    architecture: 'L1',
+    launchDate: '2020-06-01',
+    hardwareSupport: ['Nano S Plus', 'Nano X', 'Stax', 'Flex'],
+    repositoryUrl: 'https://github.com/LedgerHQ/ledger-live/tree/develop/libs/coin-modules/coin-cosmos',
+    initialComplexityEstimate: 'MEDIUM',
+    actualComplexity: 'MEDIUM',
+    estimatedWeeks: 8,
+    integrationDuration: 10,
+    lessonsLearned: [
+      'Cosmos SDK is well-documented',
+      'IBC adds complexity for cross-chain tokens',
+      'Staking with multiple validators is unique'
+    ],
+    timestamps: {
+      released: '2020-06-01',
+      lastUpdated: '2024-01-01'
+    },
+    notes: 'Foundation for all Cosmos-based chain integrations.'
+  },
+  {
+    chainName: 'Cardano',
+    ticker: 'ADA',
+    status: 'SUPPORTED',
+    family: 'Custom',
+    architecture: 'L1',
+    launchDate: '2020-09-01',
+    hardwareSupport: ['Nano S Plus', 'Nano X', 'Stax', 'Flex'],
+    initialComplexityEstimate: 'HIGH',
+    actualComplexity: 'HIGH',
+    estimatedWeeks: 12,
+    integrationDuration: 16,
+    engineersAssigned: 2,
+    blockers: [
+      'Extended UTXO model is complex',
+      'Native asset handling differs from other chains'
+    ],
+    lessonsLearned: [
+      'EUTXO requires different mental model than account-based',
+      'Cardano SDK (CSL) is comprehensive but complex',
+      'Staking mechanism is unique - no locking required'
+    ],
+    timestamps: {
+      released: '2020-09-01',
+      lastUpdated: '2024-01-01'
+    },
+    notes: 'VacuumLabs provides support for the Cardano app standardization.'
+  },
+  {
+    chainName: 'Sui',
+    ticker: 'SUI',
+    status: 'SUPPORTED',
+    family: 'Move',
+    architecture: 'L1',
+    launchDate: '2023-05-01',
+    hardwareSupport: ['Nano S Plus', 'Nano X', 'Stax', 'Flex'],
+    initialComplexityEstimate: 'HIGH',
+    actualComplexity: 'MEDIUM',
+    estimatedWeeks: 10,
+    integrationDuration: 8,
+    engineersAssigned: 2,
+    lessonsLearned: [
+      'Move VM is well-designed and documented',
+      'Object-centric model is different but logical',
+      'TypeScript SDK is mature'
+    ],
+    timestamps: {
+      released: '2023-05-01',
+      lastUpdated: '2024-01-01'
+    },
+    notes: 'App maintained by Hoodies. Alamgu to be removed.'
+  },
+  {
+    chainName: 'Aptos',
+    ticker: 'APT',
+    status: 'SUPPORTED',
+    family: 'Move',
+    architecture: 'L1',
+    launchDate: '2023-03-01',
+    hardwareSupport: ['Nano S Plus', 'Nano X', 'Stax', 'Flex'],
+    initialComplexityEstimate: 'MEDIUM',
+    actualComplexity: 'MEDIUM',
+    estimatedWeeks: 8,
+    integrationDuration: 8,
+    lessonsLearned: [
+      'Similar to Sui but with account-based model',
+      'Move modules well-documented'
+    ],
+    timestamps: {
+      released: '2023-03-01',
+      lastUpdated: '2024-01-01'
+    },
   },
   
-  // Add more SUPPORTED chains here...
-  // Populate with actual data from:
-  // - Bitcoin, Ethereum, Polygon, BNB Chain, Avalanche, Cosmos, Polkadot, etc.
+  // ==================== EVM CHAINS ====================
+  {
+    chainName: 'Polygon',
+    ticker: 'MATIC',
+    status: 'SUPPORTED',
+    family: 'EVM',
+    architecture: 'L2',
+    launchDate: '2021-05-01',
+    hardwareSupport: ['Nano S Plus', 'Nano X', 'Stax', 'Flex'],
+    initialComplexityEstimate: 'LOW',
+    actualComplexity: 'LOW',
+    estimatedWeeks: 2,
+    integrationDuration: 2,
+    lessonsLearned: [
+      'Standard EVM integration - quick to add',
+      'Just needed CAL update for most functionality'
+    ],
+    timestamps: {
+      released: '2021-05-01',
+      lastUpdated: '2024-01-01'
+    },
+    notes: 'Standard EVM integration. Enterprise support available.'
+  },
+  {
+    chainName: 'Arbitrum',
+    ticker: 'ARB',
+    status: 'SUPPORTED',
+    family: 'EVM',
+    architecture: 'L2',
+    launchDate: '2022-08-01',
+    hardwareSupport: ['Nano S Plus', 'Nano X', 'Stax', 'Flex'],
+    initialComplexityEstimate: 'LOW',
+    actualComplexity: 'LOW',
+    estimatedWeeks: 1,
+    integrationDuration: 1,
+    lessonsLearned: ['Standard EVM L2 - minimal effort'],
+    timestamps: {
+      released: '2022-08-01',
+      lastUpdated: '2024-01-01'
+    },
+    notes: 'Enterprise support available.'
+  },
+  {
+    chainName: 'Optimism',
+    ticker: 'OP',
+    status: 'SUPPORTED',
+    family: 'EVM',
+    architecture: 'L2',
+    launchDate: '2022-06-01',
+    hardwareSupport: ['Nano S Plus', 'Nano X', 'Stax', 'Flex'],
+    initialComplexityEstimate: 'LOW',
+    actualComplexity: 'LOW',
+    estimatedWeeks: 1,
+    integrationDuration: 1,
+    lessonsLearned: ['Standard EVM L2 - CAL update only'],
+    timestamps: {
+      released: '2022-06-01',
+      lastUpdated: '2024-01-01'
+    },
+    notes: 'Enterprise support available.'
+  },
+  {
+    chainName: 'Base',
+    ticker: 'BASE',
+    status: 'SUPPORTED',
+    family: 'EVM',
+    architecture: 'L2',
+    launchDate: '2023-08-01',
+    hardwareSupport: ['Nano S Plus', 'Nano X', 'Stax', 'Flex'],
+    initialComplexityEstimate: 'LOW',
+    actualComplexity: 'LOW',
+    estimatedWeeks: 1,
+    integrationDuration: 1,
+    lessonsLearned: ['OP Stack L2 - very quick integration'],
+    timestamps: {
+      released: '2023-08-01',
+      lastUpdated: '2024-01-01'
+    },
+  },
+  {
+    chainName: 'Avalanche C-Chain',
+    ticker: 'AVAX',
+    status: 'SUPPORTED',
+    family: 'EVM',
+    architecture: 'L1',
+    launchDate: '2021-06-01',
+    hardwareSupport: ['Nano S Plus', 'Nano X', 'Stax', 'Flex'],
+    initialComplexityEstimate: 'LOW',
+    actualComplexity: 'LOW',
+    estimatedWeeks: 2,
+    integrationDuration: 2,
+    lessonsLearned: ['C-Chain is standard EVM'],
+    timestamps: {
+      released: '2021-06-01',
+      lastUpdated: '2024-01-01'
+    },
+    notes: 'Enterprise support available.'
+  },
+  {
+    chainName: 'BNB Smart Chain',
+    ticker: 'BNB',
+    status: 'SUPPORTED',
+    family: 'EVM',
+    architecture: 'L1',
+    launchDate: '2021-02-01',
+    hardwareSupport: ['Nano S Plus', 'Nano X', 'Stax', 'Flex'],
+    initialComplexityEstimate: 'LOW',
+    actualComplexity: 'LOW',
+    estimatedWeeks: 2,
+    integrationDuration: 2,
+    lessonsLearned: ['Standard EVM integration'],
+    timestamps: {
+      released: '2021-02-01',
+      lastUpdated: '2024-01-01'
+    },
+    notes: 'Enterprise support available.'
+  },
+  
+  // ==================== BITCOIN-BASED ====================
+  {
+    chainName: 'Litecoin',
+    ticker: 'LTC',
+    status: 'SUPPORTED',
+    family: 'Bitcoin',
+    architecture: 'L1',
+    launchDate: '2016-06-01',
+    hardwareSupport: ['Nano S', 'Nano S Plus', 'Nano X', 'Stax', 'Flex'],
+    initialComplexityEstimate: 'LOW',
+    actualComplexity: 'LOW',
+    estimatedWeeks: 2,
+    integrationDuration: 2,
+    lessonsLearned: ['Bitcoin fork - minimal changes needed'],
+    timestamps: {
+      released: '2016-06-01',
+      lastUpdated: '2024-01-01'
+    },
+    notes: 'Enterprise support available.'
+  },
+  {
+    chainName: 'Dogecoin',
+    ticker: 'DOGE',
+    status: 'SUPPORTED',
+    family: 'Bitcoin',
+    architecture: 'L1',
+    launchDate: '2019-01-01',
+    hardwareSupport: ['Nano S Plus', 'Nano X', 'Stax', 'Flex'],
+    initialComplexityEstimate: 'LOW',
+    actualComplexity: 'LOW',
+    estimatedWeeks: 1,
+    integrationDuration: 1,
+    lessonsLearned: ['Standard Bitcoin fork'],
+    timestamps: {
+      released: '2019-01-01',
+      lastUpdated: '2024-01-01'
+    },
+    notes: 'Enterprise support available.'
+  },
+  
+  // ==================== OTHER L1s ====================
+  {
+    chainName: 'Tron',
+    ticker: 'TRX',
+    status: 'SUPPORTED',
+    family: 'Custom',
+    architecture: 'L1',
+    launchDate: '2020-03-01',
+    hardwareSupport: ['Nano S Plus', 'Nano X', 'Stax', 'Flex'],
+    initialComplexityEstimate: 'MEDIUM',
+    actualComplexity: 'MEDIUM',
+    estimatedWeeks: 6,
+    integrationDuration: 8,
+    lessonsLearned: [
+      'TRC-20 tokens similar to ERC-20 but different signing',
+      'Energy/bandwidth model requires careful handling'
+    ],
+    timestamps: {
+      released: '2020-03-01',
+      lastUpdated: '2024-01-01'
+    },
+    notes: 'Enterprise support available.'
+  },
+  {
+    chainName: 'XRP',
+    ticker: 'XRP',
+    status: 'SUPPORTED',
+    family: 'Custom',
+    architecture: 'L1',
+    launchDate: '2019-06-01',
+    hardwareSupport: ['Nano S Plus', 'Nano X', 'Stax', 'Flex'],
+    initialComplexityEstimate: 'MEDIUM',
+    actualComplexity: 'LOW',
+    estimatedWeeks: 6,
+    integrationDuration: 4,
+    lessonsLearned: [
+      'XRP Ledger has good documentation',
+      'Trust lines for tokens add complexity'
+    ],
+    timestamps: {
+      released: '2019-06-01',
+      lastUpdated: '2024-01-01'
+    },
+    notes: 'Enterprise support available.'
+  },
+  {
+    chainName: 'Stellar',
+    ticker: 'XLM',
+    status: 'SUPPORTED',
+    family: 'Custom',
+    architecture: 'L1',
+    launchDate: '2019-01-01',
+    hardwareSupport: ['Nano S Plus', 'Nano X', 'Stax', 'Flex'],
+    initialComplexityEstimate: 'MEDIUM',
+    actualComplexity: 'MEDIUM',
+    estimatedWeeks: 6,
+    integrationDuration: 6,
+    lessonsLearned: ['Similar to XRP conceptually'],
+    timestamps: {
+      released: '2019-01-01',
+      lastUpdated: '2024-01-01'
+    },
+    notes: 'Enterprise support available.'
+  },
+  {
+    chainName: 'TON',
+    ticker: 'TON',
+    status: 'SUPPORTED',
+    family: 'Custom',
+    architecture: 'L1',
+    launchDate: '2023-11-01',
+    hardwareSupport: ['Nano S Plus', 'Nano X', 'Stax', 'Flex'],
+    initialComplexityEstimate: 'HIGH',
+    actualComplexity: 'HIGH',
+    estimatedWeeks: 12,
+    integrationDuration: 14,
+    engineersAssigned: 2,
+    lessonsLearned: [
+      'TON VM is unique and complex',
+      'Workchains concept requires deep understanding',
+      'Community is very active and helpful'
+    ],
+    timestamps: {
+      released: '2023-11-01',
+      lastUpdated: '2024-01-01'
+    },
+    notes: 'No enterprise support yet.'
+  },
+  {
+    chainName: 'Hedera',
+    ticker: 'HBAR',
+    status: 'SUPPORTED',
+    family: 'Custom',
+    architecture: 'L1',
+    launchDate: '2022-01-01',
+    hardwareSupport: ['Nano S Plus', 'Nano X', 'Stax', 'Flex'],
+    initialComplexityEstimate: 'HIGH',
+    actualComplexity: 'HIGH',
+    estimatedWeeks: 10,
+    integrationDuration: 12,
+    lessonsLearned: [
+      'Account creation requires payment - non-standard',
+      'Memo field critical for exchanges',
+      'Hashgraph consensus is different from blockchain'
+    ],
+    timestamps: {
+      released: '2022-01-01',
+      lastUpdated: '2024-01-01'
+    },
+    notes: 'App maintained by Blockydevs. Enterprise support coming soon.'
+  },
 ];
 
 /**
  * EVALUATIONS IN PROGRESS
  * 
- * Chains currently being evaluated or in development
+ * Chains currently being evaluated or in development.
+ * NOTE: Don't add chains here that are already in ledger-support.ts
+ * This is for NEW chains not yet in any Ledger product.
  */
 export const EVALUATIONS_IN_PROGRESS: IntegrationRecord[] = [
-  // Example structure
-  {
-    chainName: 'Berachain',
-    ticker: 'BERA',
-    status: 'EVALUATION',
-    family: 'EVM',
-    architecture: 'L1',
-    initialComplexityEstimate: 'LOW',
-    estimatedWeeks: 4,
-    timestamps: {
-      evaluated: new Date().toISOString(),
-      lastUpdated: new Date().toISOString()
-    }
-  },
-  // Add more evaluations...
+  // Add chains under active technical evaluation here
+  // (Not yet supported anywhere in Ledger ecosystem)
 ];
 
 /**

@@ -47,7 +47,7 @@ export async function POST(request: NextRequest) {
     );
     
     // Build enhanced prompt with historical context
-    const userPrompt = buildEnhancedAssessmentPrompt(
+    let userPrompt = buildEnhancedAssessmentPrompt(
       body.chainName,
       initialAssessment,
       {
@@ -57,6 +57,13 @@ export async function POST(request: NextRequest) {
       }
     );
 
+    // Include uploaded/pasted technical assessment questionnaire if provided
+    if (body.rawQuestionnaireData?.trim()) {
+      userPrompt += '\n\n## UPLOADED TECHNICAL ASSESSMENT QUESTIONNAIRE\n\n';
+      userPrompt += body.rawQuestionnaireData.trim();
+      userPrompt += '\n\nUse the above questionnaire answers to inform your assessment where relevant.';
+    }
+
     const systemPrompt = `You are an expert blockchain integration specialist at Ledger with access to historical integration data. Provide detailed, actionable assessments that reference past integrations and lessons learned. 
 
 CRITICAL RULES:
@@ -65,6 +72,7 @@ CRITICAL RULES:
 3. If historical data is not available, clearly state that rather than guessing
 4. Provide specific, actionable recommendations
 5. Always include risk assessment and mitigation strategies
+6. For device app or security-sensitive integrations: state firmware impact and that engineering sign-off is required before production
 
 OUTPUT FORMAT:
 Return your assessment as valid JSON with the following structure:
@@ -77,7 +85,9 @@ Return your assessment as valid JSON with the following structure:
   "recommendations": ["Rec 1", "Rec 2", ...],
   "confidence": 85,
   "historicalComparison": "How this compares to similar past integrations",
-  "riskFactors": ["Factor 1", "Factor 2", ...]
+  "riskFactors": ["Factor 1", "Factor 2", ...],
+  "firmwareImpact": "none|low|medium|high",
+  "requiresEngineeringSignOff": true|false
 }`;
 
     // Track prompts
