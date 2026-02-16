@@ -1,15 +1,17 @@
 /**
  * INTEGRATION PIPELINE
- * 
- * Synced from Confluence: 2026 - Device apps Product roadmap
- * Source: https://ledgerhq.atlassian.net/wiki/spaces/NA/pages/6597148708
- * 
- * Last updated: 2026-01-26 (auto-synced from MCP)
- * 
+ *
+ * PRIMARY SOURCE (canonical candidate list — retrieve via MCP when syncing):
+ *   https://ledgerhq.atlassian.net/wiki/spaces/BI/database/6144852417
+ *   Confluence space BI, database view 6144852417 — most important pipeline list.
+ *
+ * Also referenced: NA roadmap page
+ *   https://ledgerhq.atlassian.net/wiki/spaces/NA/pages/6597148708 (2026 Device apps roadmap)
+ *
+ * Last updated in this file: see PIPELINE_LAST_UPDATED below.
+ *
  * 2025 Achievements: 21 integrations (13 with contract + 8 without)
- * - 5 + 4 standards
- * - 5 + 3 advanced
- * - 3 + 2 complex
+ * - 5 + 4 standards, 5 + 3 advanced, 3 + 2 complex
  */
 
 export type PipelineStatus = 
@@ -68,9 +70,9 @@ export const INTEGRATION_OBJECTIVES_2026 = {
 export const PIPELINE_LAST_UPDATED = '2026-02-10';
 
 /**
- * CURRENT PIPELINE - Synced from Confluence 2026-02-10
- * Source: https://ledgerhq.atlassian.net/wiki/spaces/NA/pages/6597148708
- * Note: "Awaiting technical assessment" = this static list + optional live Jira tech assessment issues (when JIRA_* env set).
+ * CURRENT PIPELINE — Manual sync from Confluence.
+ * Primary source: BI database https://ledgerhq.atlassian.net/wiki/spaces/BI/database/6144852417 (retrieve via MCP).
+ * "Awaiting technical assessment" = this list + optional live Jira tech-assessment issues when JIRA_* set.
  */
 export const INTEGRATION_PIPELINE: PipelineCandidate[] = [
   // ==================== STANDARD TIER - WIP ====================

@@ -184,6 +184,8 @@ The **API Reference** in this repo documents **this tool’s REST endpoints** (s
 
 ### Pipeline & questionnaire
 
+**Canonical pipeline (candidate list):** [BI database](https://ledgerhq.atlassian.net/wiki/spaces/BI/database/6144852417) — **retrieve via MCP** when syncing. Most important source; keep `integration-pipeline.ts` in sync from here.
+
 #### `GET /api/pipeline/awaiting-assessment`
 
 **Purpose:** Merged list of chains “awaiting technical assessment” from Confluence pipeline + live Jira (when configured).

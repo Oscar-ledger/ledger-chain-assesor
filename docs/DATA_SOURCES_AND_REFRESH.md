@@ -37,15 +37,17 @@ So **all assessment data** (supported chains, pipeline, history, rules) is “co
 
 So pipeline data is only as fresh as the last edit to `integration-pipeline.ts`. The “awaiting assessment” view can be fresher for Jira-sourced items when Jira is configured.
 
+**Canonical pipeline source (most important candidate list):** [Confluence BI database](https://ledgerhq.atlassian.net/wiki/spaces/BI/database/6144852417) — retrieve manually via **MCP** when syncing. This is the single source of truth; update `integration-pipeline.ts` from here.
+
 ---
 
 ## 2. How often do I need to re-fetch Confluence?
 
 **Confluence is not fetched by the app.** The app has no Confluence API integration for the roadmap/database. So “re-fetch” means: **you** update the app’s data from Confluence.
 
-- **What to update:** `app/lib/integration-pipeline.ts` (and optionally `PIPELINE_LAST_UPDATED` at the top of that file).
-- **How:** Manually from the Confluence page [2026 - Device apps Product roadmap](https://ledgerhq.atlassian.net/wiki/spaces/NA/pages/6597148708) (or from the Confluence database view if you use that). Copy/export the list and adjust the TypeScript array.
-- **How often:** When the roadmap meaningfully changes—e.g. **at least weekly**, or before important reviews. There’s no automatic schedule; it’s manual.
+- **What to update:** `app/lib/integration-pipeline.ts` (and `PIPELINE_LAST_UPDATED` at the top of that file).
+- **Where to get the list:** **[BI database — pipeline candidates](https://ledgerhq.atlassian.net/wiki/spaces/BI/database/6144852417)** (primary source). Retrieve via **MCP** when syncing; this is the most important candidate pipeline list. Alternatively: [2026 Device apps roadmap](https://ledgerhq.atlassian.net/wiki/spaces/NA/pages/6597148708) (NA space).
+- **How often:** When the pipeline meaningfully changes—e.g. **at least weekly**, or before important reviews. Manual only.
 
 If you later add a Confluence API or export-based sync, you could run it on a schedule (e.g. weekly); today it’s manual only.
 
@@ -53,7 +55,7 @@ If you later add a Confluence API or export-based sync, you could run it on a sc
 
 | Task | Cadence | How |
 |------|---------|-----|
-| Pipeline (Confluence) | At least weekly | Manually update `integration-pipeline.ts` and `PIPELINE_LAST_UPDATED` from [2026 Device apps roadmap](https://ledgerhq.atlassian.net/wiki/spaces/NA/pages/6597148708). |
+| **Pipeline (Confluence)** | At least weekly | **Primary source:** [BI database 6144852417](https://ledgerhq.atlassian.net/wiki/spaces/BI/database/6144852417). Retrieve via **MCP**, then update `integration-pipeline.ts` and `PIPELINE_LAST_UPDATED`. |
 | Jira tech-assessment report | Optional weekly | Run `npm run sync:jira` to get a fresh report (see [Weekly sync](#weekly-sync) below). |
 
 ---
