@@ -1,9 +1,9 @@
-# Chain Integration Assessment Tool
+# Ledger Chain Assessor
 
 > **Status**: ✅ Production Ready | 🚀 Phase 2: Real-time JIRA Integration  
-> **Last Updated**: February 5, 2026  
-> **Owner**: Oscar MORKE (Staff Product Manager, Developer Ecosystem)  
-> **Repo:** [Oscar-ledger/integration-assessment](https://github.com/Oscar-ledger/integration-assessment) — work here.
+> **Last Updated**: February 2026  
+> **Public repo:** [Oscar-ledger/ledger-chain-assesor](https://github.com/Oscar-ledger/ledger-chain-assesor)  
+> **No API keys or env secrets are in this repo** — use `.env.example` as a template and set your own `OPENAI_API_KEY` (and optional Jira/Serper) locally or in your deployment.
 
 AI-powered blockchain integration complexity assessment tool for Ledger. Provides instant assessments for sales conversations and deep technical analysis for engineering teams.
 
