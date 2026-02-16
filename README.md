@@ -2,7 +2,8 @@
 
 > **Status**: ✅ Production Ready | 🚀 Phase 2: Real-time JIRA Integration  
 > **Last Updated**: February 5, 2026  
-> **Owner**: Oscar MORKE (Staff Product Manager, Developer Ecosystem)
+> **Owner**: Oscar MORKE (Staff Product Manager, Developer Ecosystem)  
+> **Core repo**: [ledger-sandbox/coin-integration-assesment.secforge.ledger.ai](https://github.com/ledger-sandbox/coin-integration-assesment.secforge.ledger.ai)
 
 AI-powered blockchain integration complexity assessment tool for Ledger. Provides instant assessments for sales conversations and deep technical analysis for engineering teams.
 

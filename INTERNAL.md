@@ -2,7 +2,8 @@
 
 > **Last Updated**: February 5, 2026  
 > **Owner**: Oscar MORKE (Staff Product Manager, Developer Ecosystem)  
-> **Status**: ✅ Production Ready (Sales Flow) | 🚀 Phase 2: Real-time JIRA Integration | ⚠️ AI Needs Real Web Search
+> **Status**: ✅ Production Ready (Sales Flow) | 🚀 Phase 2: Real-time JIRA Integration | ⚠️ AI Needs Real Web Search  
+> **Core repo**: [ledger-sandbox/coin-integration-assesment.secforge.ledger.ai](https://github.com/ledger-sandbox/coin-integration-assesment.secforge.ledger.ai) — work and push from here.
 
 ---
 
