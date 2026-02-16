@@ -57,20 +57,16 @@ So: **blockchain documentation** today is used as input via (1) **web search** (
 
 | API | Used by (components / callers) | Purpose |
 |-----|--------------------------------|---------|
-| `POST /api/sales-assess` | minimal-dashboard, pipeline-dashboard, sales-opportunities, ledger-dashboard | Stage 1 rule-based assessment |
+| `POST /api/sales-assess` | minimal-dashboard, pipeline-dashboard, sales-opportunities | Stage 1 rule-based assessment |
 | `POST /api/assess` | assessment form / Stage 2 flow | AI assessment with enhanced prompt + optional questionnaire |
 | `POST /api/combined-assess` | (available; can be wired from UI) | Rule-based + optional web search + optional AI |
 | `GET /api/pipeline/awaiting-assessment` | minimal-dashboard | Merged Confluence pipeline + Jira tech-assessment list |
 | `GET /api/jira/tech-assessments` | (Jira integration) | Live tech-assessment issues from Jira |
 | `GET /api/jira/board` | (Jira integration) | Board view (New, Tech Assessment, etc.) |
 | `GET /api/jira/fetch`, `GET /api/jira/issue/[key]`, `GET /api/jira/search` | (Jira integration) | Fetch/search Jira issues |
-| `POST /api/jira/create-ticket` | assessment-result-card, sales-view | Create Jira ticket from assessment |
+| `POST /api/jira/create-ticket` | assessment-result-card | Create Jira ticket from assessment |
 | `POST /api/assess/upload-questionnaire` | (upload flow) | PDF text extraction → use as `rawQuestionnaireData` in assess |
-| `GET /api/documents/search` | document-search component | Search for chain documentation |
-| `POST /api/documents/upload` | document-search component | Upload docs |
-| `GET /api/feedback` | feedback-form | Submit feedback |
-| `GET /api/github-analyze` | (developer tools) | GitHub analysis |
-| `GET /api/assess/debug` | developer-view | Debug assessment |
+| `GET /api/assess/debug` | (developer) | Debug assessment |
 
 **External APIs used by the app:**
 
@@ -78,10 +74,9 @@ So: **blockchain documentation** today is used as input via (1) **web search** (
 |---------------|---------|---------|
 | **Jira REST API** | [app/lib/jira-client.ts](app/lib/jira-client.ts), [app/api/jira/fetch/route.ts](app/api/jira/fetch/route.ts), [app/api/jira/tech-assessments/route.ts](app/api/jira/tech-assessments/route.ts) | Issues, search, board, create ticket |
 | **Serper (Google Search)** | [app/lib/web-search.ts](app/lib/web-search.ts) | Web search for chain info/docs when `SERPER_API_KEY` set |
-| **ChainList** | [app/lib/chainlist-lookup.ts](app/lib/chainlist-lookup.ts), [app/lib/chainlist-api.ts](app/lib/chainlist-api.ts) | Chain metadata (chainId, etc.) |
+| **ChainList** | [app/lib/chainlist-api.ts](app/lib/chainlist-api.ts) | Chain metadata (chainId, etc.) |
 | **DeFiLlama** | [app/lib/defilama-api.ts](app/lib/defilama-api.ts) | TVL, protocols |
 | **Blockchain RPC** | [app/lib/blockchain-data.ts](app/lib/blockchain-data.ts) | RPC calls for chain data |
-| **GitHub** | [app/lib/github-analyzer.ts](app/lib/github-integration.ts) | Repo/PR analysis |
 | **OpenAI / Gemini** | [app/lib/openai.ts](app/lib/ai-provider.ts) | AI assessment |
 
 ---

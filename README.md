@@ -20,9 +20,8 @@ Visit http://localhost:3001 (port 3001 so you can run another app on 3000)
 
 | Page | URL | Description |
 |------|-----|-------------|
-| Sales Dashboard | `/sales` | Quick assessments, opportunities, JIRA creation |
+| Home | `/` | Quick assess, pipeline tabs, awaiting assessment |
 | Integration Roadmap | `/roadmap` | Full pipeline view (Kanban, Table, Timeline) |
-| CAL Config Generator | `/config` | Generate configs for EVM/Cosmos chains |
 | Pipeline Dashboard | `/dashboard` | Stats and overview |
 | Technical Docs | `/how` | How it works, architecture |
 
@@ -46,11 +45,6 @@ Visit http://localhost:3001 (port 3001 so you can run another app on 3000)
 - **Status Tracking**: Real-time sync with JIRA ticket status
 - **T-Shirt Sizing**: XS/S/M/L/XL effort estimation
 - **Launch Calendar**: Track upcoming integration launches
-
-### Developer Tools
-- **CAL Generator**: Ready-to-PR configs for EVM/Cosmos chains
-- **GitHub Analysis**: Extract integration patterns from Ledger Live repo
-- **Document Search**: Search internal documentation
 
 ## Environment Variables
 
@@ -138,22 +132,13 @@ POST /api/jira/create-ticket
 
 ### Other APIs
 
-```bash
-# GitHub analysis
-GET /api/github-analyze?action=all
-
-# Document search
-POST /api/documents/search
-{"query": "blockchain integration"}
-```
-
 ## Tech Stack
 
 - **Framework**: Next.js 14 (App Router)
 - **Language**: TypeScript
 - **Styling**: Tailwind CSS
 - **AI Models**: OpenAI GPT-4o/5, Gemini 1.5 Pro
-- **APIs**: JIRA REST API, GitHub API, ChainList API
+- **APIs**: JIRA REST API (optional)
 
 ## Project Status
 

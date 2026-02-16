@@ -181,7 +181,6 @@ export default function MinimalDashboard() {
             <nav className="flex items-center gap-6 text-sm">
               <a href="/roadmap" className="text-gray-500 hover:text-gray-900">roadmap</a>
               <a href="/how" className="text-gray-500 hover:text-gray-900">docs</a>
-              <a href="/config" className="text-gray-500 hover:text-gray-900">config</a>
             </nav>
           </div>
           <span className="text-sm text-gray-400">{LEDGER_STATS.totalChains} supported</span>

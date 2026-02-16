@@ -55,10 +55,10 @@ Automated blockchain integration assessment tool with two stages:
 ┌─────────────────────────────────────────────────────────────────────────────────────┐
 │                                  API LAYER                                           │
 ├─────────────────────────────────────────────────────────────────────────────────────┤
-│  ASSESSMENT APIs:              JIRA APIs (NEW ⭐):          OTHER APIs:            │
-│  /api/sales-assess             /api/jira/fetch              /api/github-analyze    │
-│  /api/assess                   /api/jira/search             /api/documents/search │
-│  /api/combined-assess         /api/jira/tech-assessments                            │
+│  ASSESSMENT APIs:              JIRA APIs (NEW ⭐):                                │
+│  /api/sales-assess             /api/jira/fetch                                    │
+│  /api/assess                   /api/jira/search                                   │
+│  /api/combined-assess         /api/jira/tech-assessments                          │
 │                                /api/jira/board                                       │
 │                                /api/jira/issue/[key]                                 │
 │                                /api/jira/create-ticket                               │
@@ -71,9 +71,9 @@ Automated blockchain integration assessment tool with two stages:
 │  INTERNAL (Real):               EXTERNAL (API):           AI MODELS:                │
 │  ├── ledger-support.ts          ├── JIRA REST API ⭐     ├── OpenAI GPT-4o/5       │
 │  ├── integration-pipeline.ts   ├── DeFiLlama (TVL)       ├── Gemini 1.5 Pro       │
-│  ├── integration-database.ts    ├── ChainList (metadata)  └── Fallback chain        │
-│  ├── launch-calendar.ts         ├── CoinGecko (MOCK)                               │
-│  └── rule-based-assessment.ts    └── Web Search (MOCK)                               │
+│  ├── integration-database.ts    ├── CoinGecko (MOCK)      └── Fallback chain        │
+│  ├── launch-calendar.ts         └── Web Search (MOCK)                               │
+│  └── rule-based-assessment.ts                                                       │
 └─────────────────────────────────────────────────────────────────────────────────────┘
 ```
 
@@ -487,12 +487,11 @@ app/
 │   │   ├── board/route.ts         ✅ Board data
 │   │   ├── issue/[key]/route.ts   ✅ Single issue
 │   │   └── create-ticket/route.ts ✅ Create ticket
-│   ├── github-analyze/route.ts   ✅ GitHub scraper
-│   └── documents/                 ✅ Document search
 └── components/
+    ├── minimal-dashboard.tsx     ✅ Home / quick assess
     ├── sales-opportunities.tsx   ✅ Sales dashboard
     ├── integration-roadmap.tsx   ✅ Pipeline view
-    ├── config-generator.tsx      ✅ CAL config
+    ├── pipeline-dashboard.tsx    ✅ Stats
     └── assessment-result-card.tsx ✅ Rich results
 ```
 

@@ -30,6 +30,8 @@ interface AssessmentResult {
   whyThisComplexity?: string[];
   tShirtSize?: string;
   source?: SourceInfo;
+  firmwareRelevance?: 'none' | 'low' | 'medium' | 'high';
+  requiresFirmwareSignOff?: boolean;
 }
 
 export default function SalesOpportunities() {
@@ -72,7 +74,9 @@ export default function SalesOpportunities() {
         whyThisComplexity: data.whyThisComplexity || [],
         tShirtSize: data.tShirtSize,
         jiraTicket: data.jiraTicket,
-        source: data.source, // Pass through source info for confidence display
+        source: data.source,
+        firmwareRelevance: data.firmwareRelevance,
+        requiresFirmwareSignOff: data.requiresFirmwareSignOff,
       });
     } catch (error) {
       console.error('Assessment failed:', error);

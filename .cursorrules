@@ -30,10 +30,6 @@ This is a hybrid deterministic + AI system for evaluating blockchain integration
    - File: `app/lib/openai.ts`
    - Compare with GPT-4 Turbo
 
-3. **Run GitHub Analysis** (P0)
-   - API: `GET /api/github-analyze?action=all`
-   - Extract real integration timelines
-
 ## Code Style
 
 - TypeScript for all new code
