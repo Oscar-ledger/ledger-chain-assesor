@@ -1,25 +1,15 @@
-# App Runner Configuration for SecForge Projects
-# Builds Python backend and React frontend
+# AWS App Runner – build and run for Next.js (chain integration assessment)
+# https://docs.aws.amazon.com/apprunner/latest/dg/config-file.html
 version: 1.0
-runtime: python311
+runtime: nodejs18
 
 build:
   commands:
-    pre-build:
-      - curl -fsSL https://rpm.nodesource.com/setup_20.x | bash -
-      - yum install -y nodejs
     build:
-      # Using npm install for flexibility (doesn't require package-lock.json)
-      - cd frontend && npm install && npm run build
-      - mkdir -p /app/static
-      - cp -r frontend/dist/* /app/static/
-      - python3 -m venv /app/.venv
-      - /app/.venv/bin/pip install -r app/requirements.txt
+      - npm ci
+      - npm run build
 
 run:
-  command: /app/.venv/bin/python -m uvicorn app.main:app --host 0.0.0.0 --port 8080
+  command: npm start
   network:
-    port: 8080
-  env:
-    - name: ENVIRONMENT
-      value: "production"
+    port: 3000
