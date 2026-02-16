@@ -5,7 +5,8 @@
 > **Owner**: Oscar MORKE (Staff Product Manager, Developer Ecosystem)  
 > **Core repo**: [ledger-sandbox/coin-integration-assesment.secforge.ledger.ai](https://github.com/ledger-sandbox/coin-integration-assesment.secforge.ledger.ai)
 
-**Production URL:** [https://coin-integration-assesment.secforge.stg.security.ledger.com/](https://coin-integration-assesment.secforge.stg.security.ledger.com/)
+**Production URL:** [https://coin-integration-assesment.secforge.stg.security.ledger.com/](https://coin-integration-assesment.secforge.stg.security.ledger.com/)  
+**Deploy from:** `main`. (App only; SecForge/MyLedgers boilerplate removed.)
 
 AI-powered blockchain integration complexity assessment tool for Ledger. Provides instant assessments for sales conversations and deep technical analysis for engineering teams.
 
